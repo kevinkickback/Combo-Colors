@@ -11,7 +11,8 @@ Protect `main` with the repository's **Main Protection** ruleset:
 - Allow squash merging only; disable merge commits and rebase merging.
 - Enable GitHub native auto-merge and automatic head-branch deletion.
 - Require **Lint, type-check, and test**.
-- Enable automatic Copilot review, including review of new pushes.
+- Enable one automatic Copilot review when a PR is ready; disable draft and new-push reviews.
+- Set the repository review effort explicitly to Lite; use higher effort for risk as described below.
 - Do not require review-conversation resolution. Copilot is advisory input before enabling
   auto-merge and before publishing a release.
 
@@ -26,6 +27,21 @@ diff and advisory review have been inspected. Once that review is complete, the 
 the same native squash auto-merge path. CI status names alone are not a trust boundary because a pull
 request can change the workflow that produces them. Add required CODEOWNERS approval for these paths
 when the project has a second maintainer; a solo maintainer cannot provide an independent approval.
+
+---
+
+## Pull requests and Copilot review
+
+Finish local implementation, focused checks and independent review before marking a PR ready.
+Keep each PR focused, with relevant tests alongside the behavior; omit unrelated formatting,
+renames, generated output and cleanup. Use a concise description of behavior, risks and validation.
+Copilot reviews once when ready; draft and new-push reviews are off. Use Lite for routine changes,
+Balanced for security, persistence, imports, updates or complex shared behavior, and Max when
+release-critical risk warrants it. Requester/PR effort can override the repository default.
+Batch related corrections, validate locally, push once and explicitly request review of the completed
+head. Avoid duplicate requests while review is pending. Read and disposition actual final-head
+findings before enabling auto-merge; all existing CI, merge and release requirements still apply.
+Keep published review instructions short and path-scoped where appropriate; local guidance stays private.
 
 ---
 
@@ -44,6 +60,7 @@ Commit and push the branch, then open a pull request:
 ```bash
 git push -u origin feat/short-description
 gh pr create --base main --fill
+# Read and disposition the final-head Copilot review and verify CI before opting into merge.
 gh pr merge --auto --squash
 ```
 
